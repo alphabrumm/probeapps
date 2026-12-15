@@ -1,4 +1,4 @@
-# iPad-Apps für probe und pathfinder
+# probeapps – iPad-Apps für probe und pathfinder
 
 Zwei schlanke iPadOS-Apps, die die WebApps zeigen und das ergänzen, was Safari nicht kann.
 
@@ -34,7 +34,7 @@ bzw. `pathfinder://…` öffnen die passende Seite. Die Brücke gibt es nur im H
 
 ## Bauen
 
-- **GitHub:** jeder Push baut beide Apps für den Simulator (`.github/workflows/build.yml`) – nur Prüfung, ob alles kompiliert.
+- **GitHub:** jeder Push mit Änderungen am App-Code baut beide Apps für den Simulator (privates Repo: macOS-Minuten zählen zehnfach, deshalb nicht bei reinen Text-Änderungen) (`.github/workflows/build.yml`) – nur Prüfung, ob alles kompiliert.
 - **Mac:** `brew install xcodegen`, dann im Ordner `xcodegen generate` und `iPadApps.xcodeproj` öffnen.
   Unter *Signing & Capabilities* das eigene Team wählen, iPad anschließen, Schema „Pathfinder“ oder „Probe“ starten.
   `iPadApps.xcodeproj` wird nicht eingecheckt – immer aus `project.yml` erzeugen.

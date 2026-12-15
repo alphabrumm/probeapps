@@ -1,9 +1,10 @@
-# Prüft bei jedem Push, ob beide Apps bauen (Simulator, ohne Signierung – braucht keine Zertifikate).
+# Prüft bei Änderungen am App-Code, ob beide Apps bauen (Simulator, ohne Signierung – braucht keine Zertifikate).
 # Signieren und TestFlight laufen vorerst auf dem Mac (Xcode › Product › Archive).
 name: Bauen
 on:
   push:
-  workflow_dispatch:
+    paths: ['Shared/**', 'Pathfinder/**', 'Probe/**', 'project.yml', '.github/workflows/**']
+  workflow_dispatch:   # von Hand: Actions › Bauen › Run workflow
 jobs:
   build:
     runs-on: macos-15
