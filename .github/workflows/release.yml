@@ -1,0 +1,81 @@
+# Hochladen zu App Store Connect (danach in TestFlight und zur Prüfung).
+# Start von Hand: Actions › „Hochladen zu App Store Connect“ › Run workflow › App wählen.
+# Signiert wird über Apples Cloud-Signierung mit einem API-Schlüssel – keine Zertifikate im Repo.
+# Benötigte Repository-Secrets (Settings › Secrets and variables › Actions), Anleitung in docs/APPSTORE.md:
+#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (Inhalt der .p8-Datei), APPLE_TEAM_ID
+name: Hochladen zu App Store Connect
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: Welche App?
+        type: choice
+        options: [Pathfinder, Probe, beide]
+        default: beide
+      version:
+        description: Versionsnummer für den Store (leer = aus project.yml)
+        required: false
+jobs:
+  upload:
+    runs-on: macos-15
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        scheme: [Pathfinder, Probe]
+    steps:
+      - name: Auswahl prüfen
+        id: sel
+        run: |
+          if [ "${{ inputs.app }}" = "beide" ] || [ "${{ inputs.app }}" = "${{ matrix.scheme }}" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.sel.outputs.go
+      - name: XcodeGen
+        if: steps.sel.outputs.go
+        run: brew install xcodegen && xcodegen generate
+      - name: API-Schlüssel ablegen
+        if: steps.sel.outputs.go
+        env:
+          KEY: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          [ -n "$KEY" ] || { echo "::error::Secret ASC_KEY_P8 fehlt – siehe docs/APPSTORE.md"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/asc" && printf '%s' "$KEY" > "$RUNNER_TEMP/asc/key.p8"
+      - name: Archivieren
+        if: steps.sel.outputs.go
+        run: |
+          set -o pipefail
+          V="${{ inputs.version }}"
+          xcodebuild archive -project iPadApps.xcodeproj -scheme ${{ matrix.scheme }} \
+            -destination 'generic/platform=iOS' -configuration Release \
+            -archivePath "$RUNNER_TEMP/${{ matrix.scheme }}.xcarchive" \
+            DEVELOPMENT_TEAM=${{ secrets.APPLE_TEAM_ID }} CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} ${V:+MARKETING_VERSION=$V} \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/asc/key.p8" \
+            -authenticationKeyID ${{ secrets.ASC_KEY_ID }} \
+            -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }} | tail -n 80
+      - name: Hochladen
+        if: steps.sel.outputs.go
+        run: |
+          set -o pipefail
+          cat > "$RUNNER_TEMP/export.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${{ secrets.APPLE_TEAM_ID }}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/${{ matrix.scheme }}.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/asc/key.p8" \
+            -authenticationKeyID ${{ secrets.ASC_KEY_ID }} \
+            -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }} | tail -n 60
+          echo "### ✓ ${{ matrix.scheme }} Build ${{ github.run_number }} hochgeladen – in App Store Connect › TestFlight erscheint er nach der Verarbeitung (ca. 10–30 min)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Schlüssel entfernen
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc"
