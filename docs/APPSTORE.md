@@ -130,4 +130,9 @@ Nach Freigabe: in `Pathfinder/Pathfinder.entitlements` den Block einkommentieren
 
 ## 8. Screenshots
 
-In `docs/screenshots/pathfinder/` und `docs/screenshots/probe/`: je 4–5 PNG mit **2064 × 2752** (13-Zoll-iPad, hochkant, ohne Transparenz). In App Store Connect unter der Version › iPad 13" hineinziehen. Sie zeigen Beispieldaten.
+Fertig in `docs/screenshots/` (aus der Demo, mit Beispieldaten, ohne Transparenz):
+- `probe/` – 5 Bilder **quer 2752 × 2064**: Prüfungen, Coachinggespräch, Coaching-Klasse, Auswertung, Unterricht
+- `pathfinder/` – 3 Bilder **hochkant 2064 × 2752**: Lernpfad, Aufgaben, Abgeben
+
+In App Store Connect › Version › „iPad 13-Zoll-Display“ in dieser Reihenfolge hineinziehen. Hinweis: aufgenommen in einer Testumgebung,
+die Schriftart kann minimal von echten iPads abweichen – wer will, ersetzt sie später durch Bildschirmfotos vom iPad Pro 13".
