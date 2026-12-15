@@ -1,0 +1,45 @@
+# iPad-Apps für probe und pathfinder – Xcode-Projekt wird mit XcodeGen erzeugt:  brew install xcodegen && xcodegen
+name: iPadApps
+options:
+  bundleIdPrefix: de.pandapy
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    TARGETED_DEVICE_FAMILY: "2"          # nur iPad
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""                 # auf dem Mac in Xcode eintragen (Signing & Capabilities)
+    CODE_SIGN_STYLE: Automatic
+    SUPPORTS_MACCATALYST: NO
+    INFOPLIST_KEY_UIRequiresFullScreen: NO
+
+targets:
+  Pathfinder:
+    type: application
+    platform: iOS
+    sources:
+      - Shared
+      - Pathfinder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.pandapy.pathfinder
+        PRODUCT_NAME: pathfinder
+        INFOPLIST_FILE: Pathfinder/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Pathfinder/Pathfinder.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  Probe:
+    type: application
+    platform: iOS
+    sources:
+      - Shared
+      - Probe
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.pandapy.probe
+        PRODUCT_NAME: probe
+        INFOPLIST_FILE: Probe/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Probe/Probe.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

@@ -1,0 +1,5 @@
+iPadApps.xcodeproj/
+build/
+DerivedData/
+*.xcuserstate
+.DS_Store
