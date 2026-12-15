@@ -40,6 +40,14 @@ bzw. `pathfinder://…` öffnen die passende Seite. Die Brücke gibt es nur im H
   `iPadApps.xcodeproj` wird nicht eingecheckt – immer aus `project.yml` erzeugen.
 - **TestFlight:** Product › Archive › Distribute App › App Store Connect (bezahltes Developer-Konto nötig).
 
+## Swift Playgrounds (ohne Mac)
+
+`playgrounds/pathfinder.swiftpm` und `playgrounds/probe.swiftpm` lassen sich in **Swift Playgrounds auf dem iPad** öffnen
+(z. B. über die Dateien-App oder iCloud Drive), dort starten und sogar zu App Store Connect hochladen.
+Sie werden aus `Shared/` erzeugt: nach Änderungen dort `./tools/playgrounds.sh` ausführen und mitcommitten – nicht in
+`playgrounds/` direkt ändern. Unterschiede zur Xcode-Fassung: SwiftUI-Einstieg, Einstellungen im Code (`App.swift`),
+**keine Prüfungssperre** (Sonderberechtigung nur mit Xcode) und kein eigenes Link-Schema (`probe://`).
+
 ## Prüfungssperre freischalten
 
 Die Berechtigung `com.apple.developer.automatic-assessment-configuration` vergibt Apple auf Antrag

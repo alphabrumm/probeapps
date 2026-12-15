@@ -3,7 +3,7 @@
 name: Bauen
 on:
   push:
-    paths: ['Shared/**', 'Pathfinder/**', 'Probe/**', 'project.yml', '.github/workflows/**']
+    paths: ['Shared/**', 'Pathfinder/**', 'Probe/**', 'playgrounds/**', 'project.yml', '.github/workflows/**']
   workflow_dispatch:   # von Hand: Actions › Bauen › Run workflow
 jobs:
   build:
@@ -23,3 +23,21 @@ jobs:
           xcodebuild -project iPadApps.xcodeproj -scheme ${{ matrix.scheme }} \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -configuration Debug CODE_SIGNING_ALLOWED=NO build | tail -n 60
+
+  playgrounds:
+    # Swift-Playgrounds-Fassungen (playgrounds/*.swiftpm) – prüft nur, ob sie kompilieren
+    runs-on: macos-15
+    timeout-minutes: 30
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [pathfinder, probe]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bauen (${{ matrix.app }}.swiftpm)
+        working-directory: playgrounds/${{ matrix.app }}.swiftpm
+        run: |
+          set -o pipefail
+          xcodebuild -scheme ${{ matrix.app }} -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -n 60
