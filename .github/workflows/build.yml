@@ -3,7 +3,7 @@
 name: Bauen
 on:
   push:
-    paths: ['Shared/**', 'Pathfinder/**', 'Probe/**', 'playgrounds/**', 'project.yml', '.github/workflows/**']
+    paths: ['Shared/**', 'Pathfinder/**', 'Probe/**', 'playgrounds/**', 'project.yml', '.github/workflows/build.yml']
   workflow_dispatch:   # von Hand: Actions › Bauen › Run workflow
     inputs:
       runner:
