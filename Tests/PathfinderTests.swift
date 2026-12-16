@@ -52,6 +52,14 @@ final class PanelTests: XCTestCase {
         XCTAssertFalse(p.view.frame.intersects(vc.webView.frame.insetBy(dx: 1, dy: 1)), "Website und Lernpfad überdecken sich")
         shot("offen")
 
+        // quer: nebeneinander, beide volle Höhe
+        vc.view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)); wait(3)
+        if vc.view.bounds.width > vc.view.bounds.height {
+            XCTAssertEqual(p.view.frame.height, vc.view.bounds.height); XCTAssertEqual(p.view.frame.minX, vc.webView.frame.maxX)
+            shot("quer")
+        }
+        vc.view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)); wait(2)
+
         // keine Brücke für fremde Seiten
         let e = expectation(description: "js")
         w.evaluateJavaScript("typeof window.pfNative + ' ' + !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pfNative)") { r, _ in
@@ -68,8 +76,18 @@ final class PanelTests: XCTestCase {
         XCTAssertNil(vc.panel); XCTAssertEqual(vc.webView.frame, vc.view.bounds)
     }
 
+    /// Wartet, bis die Startseite geladen ist und die Brücke kennt
+    private func brueckeBereit() -> Bool {
+        for _ in 0..<40 {
+            var ok = false; let e = expectation(description: "bereit")
+            vc.webView.evaluateJavaScript("location.host + ' ' + typeof (window.pfNative && window.pfNative.call)") { r, _ in ok = (r as? String) == "probe.pandapy.de function"; e.fulfill() }
+            wait(for: [e], timeout: 10); if ok { return true }; wait(1)
+        }
+        return false
+    }
+
     func testBruecke() throws {
-        wait(3)
+        XCTAssertTrue(brueckeBereit(), "window.pfNative fehlt auf der Startseite")
         let e = expectation(description: "web.open")
         vc.webView.callAsyncJavaScript("return (await window.pfNative.call('web.open', {url:'https://example.com', title:'x', scope:'seite', group:'g'})).open", arguments: [:], in: nil, in: .page) { r in
             if case .success(let v) = r { XCTAssertEqual(v as? Bool, true) } else { XCTFail("\(r)") }
