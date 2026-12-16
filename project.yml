@@ -43,3 +43,24 @@ targets:
         INFOPLIST_FILE: Probe/Info.plist
         CODE_SIGN_ENTITLEMENTS: Probe/Probe.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  PathfinderTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: Pathfinder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.pandapy.pathfinder.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/pathfinder.app/pathfinder
+
+schemes:
+  Pathfinder:
+    build:
+      targets: { Pathfinder: all, PathfinderTests: [test] }
+    test:
+      targets: [PathfinderTests]
+  Probe:
+    build:
+      targets: { Probe: all }

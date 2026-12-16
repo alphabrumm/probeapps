@@ -51,6 +51,8 @@ Sie werden aus `Shared/` erzeugt: nach Änderungen dort `./tools/playgrounds.sh`
 `playgrounds/` direkt ändern. Unterschiede zur Xcode-Fassung: SwiftUI-Einstieg, Einstellungen im Code (`App.swift`),
 **keine Prüfungssperre** (Sonderberechtigung nur mit Xcode) und kein eigenes Link-Schema (`probe://`).
 
+**Tests:** `Tests/` läuft auf GitHub auf einem simulierten iPad (Actions › Testen): Sperre im Browserfenster, Brücke, Fokus-Meldung.
+
 ## Testinstanz (coach.pandapy.de)
 
 - Xcode und TestFlight: in Safari `pathfinder://testinstanz` bzw. `probe://testinstanz` öffnen, zurück mit `pathfinder://live`. In der App aus dem Store wirkungslos.
