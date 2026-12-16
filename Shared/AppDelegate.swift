@@ -45,7 +45,27 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 enum AppConfig {
     static func string(_ key: String) -> String? { Bundle.main.object(forInfoDictionaryKey: key) as? String }
-    static var startURL: URL { URL(string: string("PFStartURL") ?? "https://probe.pandapy.de/")! }
+    static var startURL: URL {
+        let live = URL(string: string("PFStartURL") ?? "https://probe.pandapy.de/")!
+        guard testInstance, var c = URLComponents(url: live, resolvingAgainstBaseURL: false) else { return live }
+        c.host = "coach.pandapy.de"
+        return c.url ?? live
+    }
+    /// Testinstanz statt echter Seite: Link „pathfinder://testinstanz“ bzw. „probe://testinstanz“ (zurück: „…://live“).
+    /// Nur in Entwickler- und TestFlight-Fassungen, nie in der App aus dem Store.
+    static var testInstance: Bool { isTestBuild && UserDefaults.standard.bool(forKey: "pf.testinstanz") }
+    static var isTestBuild: Bool {
+        #if DEBUG
+        return true
+        #else
+        return Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+        #endif
+    }
+    static func switchInstance(_ url: URL) -> Bool {
+        guard isTestBuild, url.scheme == appName, let h = url.host, ["testinstanz", "live"].contains(h) else { return false }
+        UserDefaults.standard.set(h == "testinstanz", forKey: "pf.testinstanz")
+        return true
+    }
     static var appName: String { string("PFAppName") ?? "probe" }
     static var version: String { string("CFBundleShortVersionString") ?? "0" }
     /// Hosts, die in der App bleiben (alles andere öffnet Safari)

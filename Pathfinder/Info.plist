@@ -20,6 +20,7 @@
 	<key>PFAllowedHosts</key>
 	<array><string>pandapy.de</string><string>bycs.de</string><string>mebis.bycs.de</string></array>
 	<key>NSCameraUsageDescription</key><string>Zum Scannen von QR-Codes (Kurs koppeln, Coaching-Kärtchen) und für Fotos von Lösungen.</string>
+	<key>NSMicrophoneUsageDescription</key><string>Für Tonaufnahmen in Aufgaben und Apps, z. B. im Podcast-Studio.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key><string>Zum Speichern von Bildern aus pathfinder.</string>
 	<key>UILaunchScreen</key><dict><key>UIColorName</key><string>LaunchColor</string></dict>
 	<key>UIApplicationSceneManifest</key>

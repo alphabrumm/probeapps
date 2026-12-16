@@ -17,7 +17,7 @@ on:
         required: false
 jobs:
   upload:
-    runs-on: macos-15
+    runs-on: xcode-27   # Apple nimmt nur Fassungen an, die mit einem aktuellen Xcode gebaut sind
     timeout-minutes: 45
     strategy:
       fail-fast: false

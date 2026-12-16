@@ -19,7 +19,8 @@ let package = Package(
             supportedDeviceFamilies: [.pad],
             supportedInterfaceOrientations: [.portrait, .landscapeRight, .landscapeLeft, .portraitUpsideDown(.when(deviceFamilies: [.pad]))],
             capabilities: [
-                .camera(purposeString: "Zum Scannen von QR-Codes (Kurs koppeln, Coaching-Kärtchen) und für Fotos von Lösungen.")
+                .camera(purposeString: "Zum Scannen von QR-Codes (Kurs koppeln, Coaching-Kärtchen) und für Fotos von Lösungen."),
+                .microphone(purposeString: "Für Tonaufnahmen in Aufgaben und Apps, z. B. im Podcast-Studio.")
             ],
             appCategory: .education
         )

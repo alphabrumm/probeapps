@@ -46,7 +46,7 @@ Ist ein Name schon vergeben, Ausweichen: `pathfinder Schule`, `probe Schule`. Au
 | Datenschutz-URL | siehe oben | siehe oben |
 
 **Altersfreigabe** (Fragebogen): überall „Nein/keine“ – außer
-- *Uneingeschränkter Webzugriff*: **Nein** (fremde Seiten öffnen Safari, die App zeigt nur probe)
+- *Uneingeschränkter Webzugriff*: **Nein** (keine Adresszeile; die App zeigt probe und einzelne Websites, die die Lehrkraft im Lernpfad freigegeben hat, alles andere ist gesperrt)
 - *Nutzergenerierte Inhalte / Nachrichten*: pathfinder **Ja** (KollaBoard: Kinder sehen Kärtchen der Mitschüler im Kurs, Lehrkraft moderiert und löscht), probe **Ja** (Mitteilungen der Lehrkraft)
 → Ergebnis voraussichtlich 4+ bzw. 9+; beides passt für die Schule.
 
@@ -111,10 +111,10 @@ Die App ist für Lehrkräfte an Schulen, die probe nutzen. Ohne Konto: „Demo-M
 **Anmeldung erforderlich:** probe → *kein Demo-Konto nötig* (Häkchen „Anmeldung erforderlich“ aus), pathfinder → Code unten.
 
 **probe – Notes:**
-> probe is a school platform for teachers (Bavaria, Germany). No account is needed for review: on the login screen tap "Demo-Modus starten" (demo mode, sample data, deleted automatically after a few hours). Then e.g. open "Prüfungen" (exams), "Coaching" or "Unterricht". Native features beyond the website: Automatic Assessment Configuration (exam lock for students' devices), external display/AirPlay presentation (Presi module shows content on the second screen while the iPad acts as remote), keychain backup of device keys, printing. The app only displays the school's own domain; other links open in Safari.
+> probe is a school platform for teachers (Bavaria, Germany). No account is needed for review: on the login screen tap "Demo-Modus starten" (demo mode, sample data, deleted automatically after a few hours). Then e.g. open "Prüfungen" (exams), "Coaching" or "Unterricht". Native features beyond the website: Automatic Assessment Configuration (exam lock for students' devices), external display/AirPlay presentation (Presi module shows content on the second screen while the iPad acts as remote), keychain backup of device keys, printing. The app displays the school's own domain; other links open in Safari.
 
 **pathfinder – Notes:**
-> pathfinder is the student app of the school platform probe. Students link a course by scanning a QR code. For review, please open this link on the device or enter the code in the app: [Kopplungs-Link eines Kurses „App-Review“ – in probe › Unterricht anlegen, 2–3 Lernpfade hinein]. During exams the app uses Automatic Assessment Configuration to lock the iPad. No ads, no tracking.
+> pathfinder is the student app of the school platform probe. Students link a course by scanning a QR code. For review, please open this link on the device or enter the code in the app: [Kopplungs-Link eines Kurses „App-Review“ – in probe › Unterricht anlegen, 2–3 Lernpfade hinein]. During exams the app uses Automatic Assessment Configuration to lock the iPad. Learning paths may contain a website the teacher has approved: it opens in a panel next to the task, without an address bar, and navigation is limited to the approved page or domain. No ads, no tracking.
 
 ## 6. Antrag Prüfungssperre (Automatic Assessment Configuration)
 

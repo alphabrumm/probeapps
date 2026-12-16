@@ -11,8 +11,11 @@ import Security
 ///   await pfNative.call('screen.show', { url })  → Seite auf dem zweiten Bildschirm (AirPlay/Kabel) zeigen
 ///   await pfNative.call('screen.send', { … })    → Nachricht an die Seite auf dem zweiten Bildschirm (Ereignis „pfscreen“)
 ///   await pfNative.call('store.set', { key, value }) / ('store.get', { key }) / ('store.remove', { key }) → Schlüsselbund
+///   await pfNative.call('web.open', { url, title, scope: 'seite' | 'website', side: 'links' | 'rechts', group }) → freigegebene Website neben der Seite
+///   await pfNative.call('web.close', { clear })  → schließen; clear: auch Cookies und Verlauf sofort vergessen
+///   await pfNative.call('focus.watch', { url, body }) / ('focus.clear') → diesen Aufruf senden, sobald die App verlassen wird
 ///   await pfNative.call('print') · ('open', { url })
-/// Ereignisse an die Seite: window 'pfnative' mit detail { type: 'exam' | 'screen', … }
+/// Ereignisse an die Seite: window 'pfnative' mit detail { type: 'exam' | 'screen' | 'web', … }
 final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
     static let shared = Bridge()
     weak var main: WebAppViewController?
@@ -42,7 +45,20 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
         }
         let args = body["args"] as? [String: Any] ?? [:]
         switch cmd {
-        case "exam.start": Exam.shared.start { ok, err in replyHandler(["active": ok], err) }
+        case "web.open":
+            if Exam.shared.active { return replyHandler(nil, "in der Prüfung nicht möglich") }
+            guard let m = main, let u = WebGrant.clean(args["url"] as? String ?? "") else { return replyHandler(nil, "Adresse nicht möglich") }
+            m.openPanel(grant: WebGrant(home: u, scope: args["scope"] as? String == "website" ? .site : .page), title: args["title"] as? String ?? "",
+                        left: args["side"] as? String == "links", group: args["group"] as? String ?? "")
+            replyHandler(["open": true], nil)
+        case "web.close": main?.closePanel(clear: args["clear"] as? Bool ?? false); replyHandler(["open": false], nil)
+        case "focus.watch":
+            let ok = FocusWatch.shared.watch(url: args["url"] as? String ?? "", body: args["body"] as? [String: Any] ?? [:], page: message.frameInfo.request.url)
+            ok ? replyHandler(["watching": true], nil) : replyHandler(nil, "Adresse nicht möglich")
+        case "focus.clear": FocusWatch.shared.clear(); replyHandler(["watching": false], nil)
+        case "exam.start":
+            main?.closePanel(clear: true)
+            Exam.shared.start { ok, err in replyHandler(["active": ok], err) }
         case "exam.stop": Exam.shared.stop { replyHandler(["active": false], nil) }
         case "exam.state": replyHandler(["active": Exam.shared.active, "available": Exam.available], nil)
         case "screen.state": replyHandler(["connected": external != nil], nil)

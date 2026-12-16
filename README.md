@@ -21,11 +21,14 @@ Die Webseite erkennt die App an `window.pfNative` (und am User-Agent `pfApp/…`
 | `pfNative.call('screen.show', { url })` oder `{ html }` | eigene Seite auf dem zweiten Bildschirm statt Spiegelung (z. B. Presi in 16:9) |
 | `pfNative.call('screen.send', {...})` | Nachricht an die Seite auf dem zweiten Bildschirm (dort Ereignis `pfscreen`) |
 | `pfNative.call('store.set', { key, value })` / `'store.get'` / `'store.remove'` | kleine Werte im Schlüsselbund (nur dieses Gerät, nicht im Backup) |
+| `pfNative.call('web.open', { url, title, scope, side, group })` / `'web.close'` | freigegebene Website neben der Seite (Baustein „Website“). `scope`: `seite` = nur diese Adresse, `website` = alles unter dieser Domain. Ohne Adresszeile, ohne Brücke, Cookies nur im Arbeitsspeicher je `group`; in der Prüfung gesperrt |
+| `pfNative.call('focus.watch', { url, body })` / `'focus.clear'` | diesen Aufruf (nur eigener Server) sendet die App selbst, wenn sie länger als 3 Sekunden im Hintergrund ist |
 | `pfNative.call('print')` | Drucken (auch `window.print()` ist umgeleitet) |
 | `pfNative.call('open', { url })` | Link in Safari öffnen (in der Prüfung gesperrt) |
 
 Ereignisse an die Seite: `window.addEventListener('pfnative', e => e.detail)` mit `{ type: 'exam', active, interrupted? }`
-und `{ type: 'screen', connected, width?, height? }`.
+`{ type: 'screen', connected, width?, height? }` und `{ type: 'web', open: false }` (Website geschlossen).
+Nach jedem Seitenwechsel sind Website und Fokus-Meldung aus – die neue Seite meldet sich selbst an.
 
 Außerdem: dauerhafte Website-Daten, `alert`/`confirm`/`prompt` als iPad-Dialoge, Kamera für eigene Seiten,
 Downloads über das Teilen-Menü, fremde Links öffnen Safari (in der Prüfung gar nicht), Links `probe://c.html?c=…`
@@ -47,6 +50,16 @@ bzw. `pathfinder://…` öffnen die passende Seite. Die Brücke gibt es nur im H
 Sie werden aus `Shared/` erzeugt: nach Änderungen dort `./tools/playgrounds.sh` ausführen und mitcommitten – nicht in
 `playgrounds/` direkt ändern. Unterschiede zur Xcode-Fassung: SwiftUI-Einstieg, Einstellungen im Code (`App.swift`),
 **keine Prüfungssperre** (Sonderberechtigung nur mit Xcode) und kein eigenes Link-Schema (`probe://`).
+
+## Testinstanz (coach.pandapy.de)
+
+- Xcode und TestFlight: in Safari `pathfinder://testinstanz` bzw. `probe://testinstanz` öffnen, zurück mit `pathfinder://live`. In der App aus dem Store wirkungslos.
+- Swift Playgrounds: in `App.swift` `testinstanz = true` setzen.
+
+## Zweiter Bildschirm und iPadOS 27
+
+Mit Xcode 27 gebaute Apps bekommen den zweiten Bildschirm ab iPadOS 27 nur nach Anmeldung (`registerSceneAccessory`, in
+`WebAppViewController`). Dieser Teil wird nur mit Xcode 27 übersetzt: Actions › Bauen › Run workflow › `xcode-27`.
 
 ## Prüfungssperre freischalten
 

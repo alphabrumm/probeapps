@@ -9,7 +9,7 @@ make() { # name bundle start appdir icon
   local name=$1 bundle=$2 start=$3 dir=$4
   local out="playgrounds/$name.swiftpm"
   rm -rf "$out"; mkdir -p "$out"
-  for f in Bridge Exam ExternalScreen WebAppViewController; do
+  for f in Bridge Exam ExternalScreen Focus WebAppViewController WebPanel; do
     { echo "// automatisch kopiert aus Shared/$f.swift – dort ändern, dann tools/playgrounds.sh"; cat "Shared/$f.swift"; } > "$out/$f.swift"
   done
   mkdir -p "$out/Assets.xcassets/AppIcon.appiconset"
@@ -48,10 +48,13 @@ final class PFAppDelegate: NSObject, UIApplicationDelegate {
 }
 
 enum AppConfig {
-    static let startURL = URL(string: "$start")!
+    /// Zum Testen auf true stellen: lädt die Testinstanz (coach.pandapy.de) statt der echten Seite
+    static let testinstanz = false
+    static let startURL = URL(string: testinstanz ? "$start".replacingOccurrences(of: "probe.pandapy.de", with: "coach.pandapy.de") : "$start")!
     static let appName = "$name"
     static let version = "0.1.0"
     static let allowedHosts = ["pandapy.de", "bycs.de", "mebis.bycs.de"]
+    static func switchInstance(_ url: URL) -> Bool { false } // hier über „testinstanz“ oben
     static func isAllowed(_ url: URL?) -> Bool {
         guard let h = url?.host?.lowercased() else { return false }
         return allowedHosts.contains { h == \$0 || h.hasSuffix("." + \$0) }
@@ -80,7 +83,8 @@ let package = Package(
             supportedDeviceFamilies: [.pad],
             supportedInterfaceOrientations: [.portrait, .landscapeRight, .landscapeLeft, .portraitUpsideDown(.when(deviceFamilies: [.pad]))],
             capabilities: [
-                .camera(purposeString: "Zum Scannen von QR-Codes (Kurs koppeln, Coaching-Kärtchen) und für Fotos von Lösungen.")
+                .camera(purposeString: "Zum Scannen von QR-Codes (Kurs koppeln, Coaching-Kärtchen) und für Fotos von Lösungen."),
+                .microphone(purposeString: "Für Tonaufnahmen in Aufgaben und Apps, z. B. im Podcast-Studio.")
             ],
             appCategory: .education
         )
