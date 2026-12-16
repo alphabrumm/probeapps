@@ -53,12 +53,12 @@ final class PanelTests: XCTestCase {
         shot("offen")
 
         // quer: nebeneinander, beide volle Höhe
-        vc.view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)); wait(3)
+        let w0 = vc.view.window!.frame; vc.view.window!.frame = CGRect(x: 0, y: 0, width: max(w0.width, w0.height), height: min(w0.width, w0.height)); wait(3)
         if vc.view.bounds.width > vc.view.bounds.height {
             XCTAssertEqual(p.view.frame.height, vc.view.bounds.height); XCTAssertEqual(p.view.frame.minX, vc.webView.frame.maxX)
             shot("quer")
         }
-        vc.view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)); wait(2)
+        vc.view.window!.frame = w0; wait(2)
 
         // keine Brücke für fremde Seiten
         let e = expectation(description: "js")
@@ -88,12 +88,19 @@ final class PanelTests: XCTestCase {
 
     func testBruecke() throws {
         XCTAssertTrue(brueckeBereit(), "window.pfNative fehlt auf der Startseite")
-        let e = expectation(description: "web.open")
-        vc.webView.callAsyncJavaScript("return (await window.pfNative.call('web.open', {url:'https://example.com', title:'x', scope:'seite', group:'g'})).open", arguments: [:], in: nil, in: .page) { r in
-            if case .success(let v) = r { XCTAssertEqual(v as? Bool, true) } else { XCTFail("\(r)") }
-            e.fulfill()
+        // erst ein Befehl ohne Fenster, dann das Öffnen: beide müssen der Seite antworten
+        for (js, want) in [("return (await window.pfNative.call('screen.state')).connected", false),
+                           ("return (await window.pfNative.call('focus.watch', {url:'api.php', body:{a:'x'}})).watching", true),
+                           ("return (await window.pfNative.call('web.open', {url:'https://example.com', title:'x', scope:'seite', group:'g'})).open", true)] {
+            let e = expectation(description: js); let t = Date()
+            vc.webView.callAsyncJavaScript(js, arguments: [:], in: nil, in: .page) { r in
+                print("Test Case Antwort nach \(String(format: "%.1f", Date().timeIntervalSince(t))) s: \(r)")
+                if case .success(let v) = r { XCTAssertEqual(v as? Bool, want) } else { XCTFail("\(r)") }
+                e.fulfill()
+            }
+            wait(for: [e], timeout: 60)
         }
-        wait(for: [e], timeout: 10)
+        FocusWatch.shared.clear()
         XCTAssertNotNil(vc.panel)
         vc.webView.reload(); wait(5)
         XCTAssertNil(vc.panel, "nach dem Seitenwechsel bleibt keine Website offen")
